@@ -21,7 +21,7 @@ app = Dash("Nepal Flood Emergency Response Dashboard")
 
 
    
-basedf = df[["FullName","Age","Address","Phone","Pets","CurrentStatus","CurrentLocation","LastContact","EmergencyContact"]]
+basedf = df[["FullName","Phone","CurrentStatus","CurrentLocation","Lat","Lng","LastContact"]]
 
 
 
@@ -234,13 +234,34 @@ app.layout = html.Div([
     html.Div([
         DataTable(
             id="records-table",
+            style_as_list_view=True,
 
             data=df.to_dict("records"),
 
-            columns=[{"name": c, "id": c} for c in df.columns],
+            columns=[{"name": c, "id": c} for c in basedf.columns],
 
-
-            page_size=15,
+            virtualization=True,
+            page_action= "none",
+            style_data_conditional=[
+                {
+                    "if": {"filter_query": "{RiskLevel} = 'Critical'"},
+                    "backgroundColor": "#ff3030"
+                },
+                {
+                    "if": {"filter_query": "{RiskLevel} = 'High'"},
+                    "backgroundColor": "#ee8e35"
+                },
+                {
+                    "if": {"filter_query": "{RiskLevel} = 'Moderate'"},
+                    "backgroundColor": "#ecec90"
+                },
+                {
+                    "if": {"filter_query": "{RiskLevel} = 'Low'"},
+                    "backgroundColor": "#bdf5bd"
+                }
+            ],
+            
+        
 
             style_table={
 
@@ -250,11 +271,11 @@ app.layout = html.Div([
     "overflowY": "scroll",
     "overflowX": "scroll",
     "minWidth": "100%",
-    "border":"1px solid #ccc"
+    "border":"1px solid black"
 },
     style_cell={
     "textAlign": "left",
-    "padding": "8px",
+    "padding": "16px 14px",
     "minWidth": "180px",
     "width": "180px",
     "maxWidth": "250px",
@@ -262,10 +283,16 @@ app.layout = html.Div([
     },
     style_header={
     "backgroundColor": "#eaeaea",
-    "fontWeight": "bold",
-    "position": "sticky",
-    "top":0,
-    "zIndex": 1
+    "border":"none",
+    "borderBottom":"1px solid black",
+
+    "fontSize": "14px",
+    "fontWeight": "600",
+    "textTransform": "uppercase",
+    "letterSpacing": "0.05em",
+
+    "padding": "14px"
+    
     }
 
         )
@@ -279,7 +306,8 @@ app.layout = html.Div([
     "display": "flex",
     "height": "55vh"
 })
-])
+] ,
+ )
 
 
 
